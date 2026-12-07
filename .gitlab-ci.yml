@@ -1,0 +1,38 @@
+default:
+  # mustn't use "latest" image since arcticdb requires python < 3.12
+  image: python:3.11
+  cache:
+    # cache will be shared across jobs and branches since no key specified
+    paths:
+      - .cache/pip
+  before_script:
+    - python -V
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+
+variables:
+  # change pip's cache directory to be inside project since only local items can be cached
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+stages:
+  - lint
+  - test
+  - deploy
+
+ruff:
+  stage: lint
+  script:
+    - pip install ruff==0.15.11
+    - ruff check .
+deploy:
+  stage: deploy
+  only:
+    - master
+  script:
+    - VERSION=$(cat VERSION.txt)
+    - LOCAL_VERSION_LABEL=$(date "+%Y%m%d%H%M%S").$CI_COMMIT_SHORT_SHA
+    - echo $VERSION+$LOCAL_VERSION_LABEL > VERSION.txt
+    - pip install build twine
+    - python -m build
+    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*

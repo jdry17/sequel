@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sequel"
+description = "SQL tables."
+authors = [{ name = "Jack Dry" }]
+dependencies = [
+    "sqlalchemy",
+    "tqdm",
+]
+dynamic = ["version"]
+
+[tool.setuptools]
+packages = ["sequel"]
+
+[tool.setuptools.dynamic]
+version = { file = "VERSION.txt" }
+
+[tool.ruff]
+ignore = ["F403", "E741", "E722"]
+
+[tool.pytest.ini_options]
+# a test file is named after the module it covers, so the default of test_*.py
+# would collect none of them
+python_files = ["*.py"]
+testpaths = ["tests"]
